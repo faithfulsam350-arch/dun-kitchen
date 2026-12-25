@@ -16,7 +16,7 @@ export default function Header() {
         <Link to="/about" className={link}>ABOUT</Link>
         <button id="cart-button" type="button" onClick={openDrawer} aria-controls="cart" aria-expanded={drawerOpen} className={link + ' tracking-[inherit]'}>
           CART
-          <span className="ml-1.5 inline-grid size-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-chartreuse text-[.9em] font-bold text-aubergine">{count}</span>
+          <span key={count} className="ml-1.5 inline-grid animate-pop size-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-chartreuse text-[.9em] font-bold text-aubergine">{count}</span>
         </button>
       </nav>
     </header>

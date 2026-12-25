@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DISHES, unitPrice, type Dish } from '../../data/menu'
-import { naira } from '../../lib/format'
+import { clamp, naira } from '../../lib/format'
+import { buzz, flyToCart } from '../../lib/fly'
 import { useCart } from '../../state/cart'
 import { useDragScroll } from '../ui'
 import jollof from '../../assets/images/jollof.webp'
@@ -31,7 +32,7 @@ function QuickAdd({ dish }: { dish: Dish }) {
   return (
     <button
       type="button" aria-label={`Add ${dish.name} to cart`}
-      onClick={() => { add(dish, dish.portions[0].label, [], 1); setDone(true); window.setTimeout(() => setDone(false), 1200) }}
+      onClick={(e) => { flyToCart(e.currentTarget.closest('article')?.querySelector('img') ?? null); buzz(); add(dish, dish.portions[0].label, [], 1); setDone(true); window.setTimeout(() => setDone(false), 1200) }}
       className="add rounded-full border-2 border-current px-[1.1em] py-[.55em] text-[.7rem] font-bold tracking-[.12em] transition hover:bg-aubergine hover:text-cream"
     >
       {done ? 'ADDED ✓' : 'ADD +'}
@@ -42,11 +43,11 @@ function QuickAdd({ dish }: { dish: Dish }) {
 function DishCard({ dish, index }: { dish: Dish; index: number }) {
   const tilt = (index * 37) % 60 - 20
   return (
-    <article className={`group relative w-[var(--w)] flex-none snap-start rounded-[var(--rad)] px-4 pb-[18px] pt-[calc(var(--w)*.56+12px)] md:px-[22px] md:pb-5 md:pt-[calc(var(--w)*.58+14px)] ${TONES[index % 3]} ${index % 2 ? 'mt-[26px] md:mt-11' : ''}`}>
+    <article className={`group relative w-[var(--w)] opacity-[calc(.8+var(--focus,1)*.2)] transition-opacity duration-200 flex-none snap-start rounded-[var(--rad)] px-4 pb-[18px] pt-[calc(var(--w)*.56+12px)] md:px-[22px] md:pb-5 md:pt-[calc(var(--w)*.58+14px)] ${TONES[index % 3]} ${index % 2 ? 'mt-[26px] md:mt-11' : ''}`}>
       <Link to={`/dish/${dish.id}`} aria-label={`View ${dish.name}`} tabIndex={-1}>
         <img
           src={dish.img} alt="" loading="lazy" style={{ '--r': `${tilt}deg` } as React.CSSProperties}
-          className="absolute left-1/2 top-0 w-[104%] -translate-x-1/2 -translate-y-[48%] rotate-[var(--r)] select-none [filter:drop-shadow(0_24px_24px_rgba(0,0,0,.35))] transition duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-[52%] group-hover:rotate-[calc(var(--r)+14deg)] group-hover:scale-[1.04]"
+          className="absolute left-1/2 top-0 w-[104%] select-none [filter:drop-shadow(0_24px_24px_rgba(0,0,0,.35))] [translate:-50%_calc(-48%-var(--focus,0)*5%)] [rotate:calc(var(--r)+var(--roll,0deg))] [scale:calc(1+var(--focus,0)*.05)] transition-[translate,rotate,scale] duration-200 ease-out [@media(hover:hover)]:duration-500 [@media(hover:hover)]:group-hover:[translate:-50%_-52%] [@media(hover:hover)]:group-hover:[rotate:calc(var(--r)+14deg)] [@media(hover:hover)]:group-hover:[scale:1.04] [@media(hover:none)]:group-active:[scale:.93]"
           draggable={false}
         />
       </Link>
@@ -71,6 +72,29 @@ export default function Menu() {
     const c = rail.current?.querySelector('article')
     rail.current?.scrollBy({ left: dir * ((c?.clientWidth ?? 280) + 30), behavior: 'smooth' })
   }
+
+  // Touch screens have no hover, so the plates roll as the row scrolls and the dish nearest the centre lifts.
+  useEffect(() => {
+    const el = rail.current
+    if (!el || !window.matchMedia('(hover: none)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const mid = window.innerWidth / 2
+      el.querySelectorAll<HTMLElement>('article').forEach((a) => {
+        const r = a.getBoundingClientRect()
+        const d = (r.left + r.width / 2 - mid) / window.innerWidth
+        a.style.setProperty('--roll', clamp(d * 60, -30, 30) + 'deg')
+        a.style.setProperty('--focus', String(clamp(1 - Math.abs(d) * 1.6)))
+      })
+    }
+    const request = () => { if (!raf) raf = requestAnimationFrame(update) }
+    el.addEventListener('scroll', request, { passive: true })
+    window.addEventListener('resize', request)
+    update()
+    return () => { el.removeEventListener('scroll', request); window.removeEventListener('resize', request); cancelAnimationFrame(raf) }
+  }, [filter])
+
   const choose = (f: string) => { setFilter(f); if (rail.current) rail.current.scrollLeft = 0 }
 
   return (

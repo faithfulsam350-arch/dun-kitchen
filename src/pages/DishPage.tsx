@@ -4,6 +4,7 @@ import { DISHES, getDish, unitPrice } from '../data/menu'
 import { naira } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
 import { useCart } from '../state/cart'
+import { buzz, flyToCart } from '../lib/fly'
 import { btn, Chip } from '../components/ui'
 
 const legend = 'mb-2 text-[.72rem] font-bold tracking-[.14em]'
@@ -79,7 +80,7 @@ function DishDetail({ dish }: { dish: NonNullable<ReturnType<typeof getDish>> })
               <span aria-live="polite" className="min-w-5 text-center">{qty}</span>
               <button type="button" aria-label="More" onClick={() => setQty(Math.min(20, qty + 1))} className="size-9 rounded-full bg-aubergine text-lg text-cream">+</button>
             </div>
-            <button type="button" className={`${btn.base} ${btn.dark}`} onClick={() => { add(dish, portion, addOns, qty); openDrawer() }}>
+            <button type="button" className={`${btn.base} ${btn.dark}`} onClick={() => { flyToCart(document.querySelector('main img')); buzz(); add(dish, portion, addOns, qty); window.setTimeout(openDrawer, 600) }}>
               ADD TO CART · {naira(unit * qty)}
             </button>
           </div>
