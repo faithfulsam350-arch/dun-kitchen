@@ -46,7 +46,7 @@ Routing uses a hash router (`/#/dish/egusi-stew`), so it works on GitHub Pages w
 2. In the repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Push again (or run the workflow manually from the **Actions** tab). The workflow in `.github/workflows/deploy.yml` builds and publishes the site.
 4. Your site will be at `https://<your-username>.github.io/<repo-name>/`.
-5. The share image link in `index.html` is already set to `https://faithfulsam350-arch.github.io/dun-kitchen/dun-share.jpg`. If your repo has a different name, change the repo name in the two `og:image` / `twitter:image` lines.
+5. The share image link in `index.html` is already set to `https://faithfulsam350-arch.github.io/dun-kitchen/dun-share-2.jpg`. If your repo has a different name, change the repo name in the two `og:image` / `twitter:image` lines.
 
 ## Deploy to Vercel or Netlify
 
@@ -64,6 +64,8 @@ Skip link, keyboard-trapped cart dialog that returns focus to where you came fro
 
 ## Link preview (share image) not showing?
 
-- The image is `public/dun-share.jpg` and its full address is set in `index.html` (`og:image`). Open that address in your browser. If it shows the image, the file is live.
+- The image is `public/dun-share-2.jpg` and its full address is set in `index.html` (`og:image`). Open that address in your browser. If it shows the image, the file is live.
 - WhatsApp, Facebook and others remember a link's preview. After fixing something, share the link with a new ending, e.g. `https://faithfulsam350-arch.github.io/dun-kitchen/?v=2`, or re-scrape it at https://developers.facebook.com/tools/debug/ .
 - Keep the image under about 300 KB. WhatsApp ignores larger ones.
+- To test what link scanners see, paste your live link into https://www.opengraph.xyz/ . It shows the title, description and image it finds, and any problem.
+- If you share the site from your own copy of the link and the preview still looks old, change the ending (`?v=3`, `?v=4`) every time you test. WhatsApp remembers previews per link.
