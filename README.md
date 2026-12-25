@@ -46,7 +46,7 @@ Routing uses a hash router (`/#/dish/egusi-stew`), so it works on GitHub Pages w
 2. In the repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Push again (or run the workflow manually from the **Actions** tab). The workflow in `.github/workflows/deploy.yml` builds and publishes the site.
 4. Your site will be at `https://<your-username>.github.io/<repo-name>/`.
-5. The share image link in `index.html` is already set to `https://faithfulsam350-arch.github.io/dun-kitchen/dun-share.png`. If your repo has a different name, change the repo name in the two `og:image` / `twitter:image` lines.
+5. The share image link in `index.html` is already set to `https://faithfulsam350-arch.github.io/dun-kitchen/dun-share.jpg`. If your repo has a different name, change the repo name in the two `og:image` / `twitter:image` lines.
 
 ## Deploy to Vercel or Netlify
 
@@ -61,3 +61,9 @@ Skip link, keyboard-trapped cart dialog that returns focus to where you came fro
 - The cart is stored in `localStorage`, so it survives a refresh.
 - The WhatsApp link is `wa.me/<number>`. It opens the app on a phone and WhatsApp Web on a computer.
 - The contact details, delivery areas, prices and reviews are sample content written for the concept. Replace them for a real business.
+
+## Link preview (share image) not showing?
+
+- The image is `public/dun-share.jpg` and its full address is set in `index.html` (`og:image`). Open that address in your browser. If it shows the image, the file is live.
+- WhatsApp, Facebook and others remember a link's preview. After fixing something, share the link with a new ending, e.g. `https://faithfulsam350-arch.github.io/dun-kitchen/?v=2`, or re-scrape it at https://developers.facebook.com/tools/debug/ .
+- Keep the image under about 300 KB. WhatsApp ignores larger ones.
